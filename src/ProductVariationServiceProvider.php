@@ -15,6 +15,7 @@ use GIS\ProductVariation\Listeners\RemoveVariationFromOrderItemListener;
 use GIS\ProductVariation\Listeners\SendNewOrderNotifyListener;
 use GIS\ProductVariation\Livewire\Admin\Orders\ManageCustomerWire;
 use GIS\ProductVariation\Livewire\Admin\Orders\MangeItemsWire;
+use GIS\ProductVariation\Livewire\Admin\ProductVariations\ProductSpecificationListWire;
 use GIS\ProductVariation\Livewire\Web\Catalog\ChooseVariationWire;
 use GIS\ProductVariation\Livewire\Web\Catalog\OrderSingleVariationWire;
 use GIS\ProductVariation\Livewire\Web\Catalog\ProductTeaserChooseVariationWire;
@@ -163,6 +164,12 @@ class ProductVariationServiceProvider extends ServiceProvider
         Livewire::component(
             "pv-admin-variation-list",
             $component ?? AdminVariationListWire::class
+        );
+
+        $component = config("product-variation.customAdminProductSpecificationListComponent");
+        Livewire::component(
+            "pv-admin-product-specification-list",
+            $component ?? ProductSpecificationListWire::class
         );
 
         $component = config("product-variation.customAdminOrderStateIndexComponent");
