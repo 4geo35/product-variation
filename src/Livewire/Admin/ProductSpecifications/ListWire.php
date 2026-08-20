@@ -1,6 +1,6 @@
 <?php
 
-namespace GIS\ProductVariation\Livewire\Admin\ProductVariations;
+namespace GIS\ProductVariation\Livewire\Admin\ProductSpecifications;
 
 use GIS\CategoryProduct\Interfaces\ProductInterface;
 use GIS\CategoryProduct\Interfaces\SpecificationInterface;
@@ -11,7 +11,7 @@ use Illuminate\View\View;
 use Livewire\Component;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
-class ProductSpecificationListWire extends Component
+class ListWire extends Component
 {
     public ProductInterface $product;
 

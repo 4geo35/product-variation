@@ -74,6 +74,7 @@ return [
     "customAdminOrderInfoComponent" => null,
     "customAminUnitIndexComponent" => null,
     "customAdminProductSpecificationListComponent" => null,
+    "customAdminProductSpecificationListInProductComponent" => null,
 
     "customWebChooseVariationComponent" => null,
     "customWebOrderSingleVariationComponent" => null,
