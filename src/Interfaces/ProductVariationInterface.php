@@ -19,6 +19,7 @@ interface ProductVariationInterface extends Arrayable, ArrayAccess, CanBeEscaped
     HasBroadcastChannel, Jsonable, JsonSerializable, QueueableEntity, Stringable, UrlRoutable
 {
     public function product(): BelongsTo;
+    public function specificationValues(): BelongsToMany;
     public function unit(): BelongsTo;
     public function items(): HasMany;
     public function carts(): BelongsToMany;

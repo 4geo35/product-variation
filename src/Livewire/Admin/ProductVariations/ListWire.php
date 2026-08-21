@@ -91,7 +91,7 @@ class ListWire extends Component
         if (! $this->checkAuth("create")) { return; }
         $this->validate();
 
-        $this->product->variations()->create([
+        $variation = $this->product->variations()->create([
             "price" => $this->price,
             "old_price" => $this->oldPrice,
             "sale" => $this->sale ? now() : null,
@@ -100,8 +100,10 @@ class ListWire extends Component
             "unit_id" => empty($this->unit) ? null : $this->unit,
             "minimalOrder" => $this->minimalOrder,
         ]);
-
-        // TODO: store specifications
+        /**
+         * @var ProductVariationInterface $variation
+         */
+        $variation->specificationValues()->sync(array_values($this->specifications));
 
         session()->flash("variation-success", "Вариация успешно добавлена");
         $this->closeData();
@@ -122,7 +124,9 @@ class ListWire extends Component
         $this->title = $variation->title;
         $this->unit = $variation->unit_id ?? "";
         $this->minimalOrder = $variation->minimal_order;
-        // TODO: set specifications
+        foreach ($variation->specificationValues as $specificationValue) {
+            $this->specifications[$specificationValue->specification_id] = $specificationValue->id;
+        }
 
         $this->displayData = true;
         $this->setVariables();
@@ -144,8 +148,7 @@ class ListWire extends Component
             "unit_id" => empty($this->unit) ? null : $this->unit,
             "minimal_order" => $this->minimalOrder,
         ]);
-
-        // TODO: store specifications
+        $variation->specificationValues()->sync(array_values($this->specifications));
 
         session()->flash("variation-success", "Вариация успешно обновлена");
         $this->closeData();
@@ -215,6 +218,7 @@ class ListWire extends Component
     protected function setSpecifications(): void
     {
         $this->specificationList = ProductVariationSpecificationActions::getAvailableSpecifications($this->product);
+        if (! empty($this->specifications)) { return; }
         $this->specifications = [];
         foreach ($this->specificationList as $item) {
             $this->specifications[$item->id] = "";
@@ -236,7 +240,7 @@ class ListWire extends Component
 
     protected function resetFields(): void
     {
-        $this->reset(["variationId", "price", "oldPrice", "sale", "sku", "title", "minimalOrder", "unit"]);
+        $this->reset(["variationId", "price", "oldPrice", "sale", "sku", "title", "minimalOrder", "unit", "specifications"]);
     }
 
     protected function checkAuth(string $action, ProductVariationInterface $variation = null): bool

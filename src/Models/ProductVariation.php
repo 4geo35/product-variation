@@ -2,6 +2,7 @@
 
 namespace GIS\ProductVariation\Models;
 
+use GIS\CategoryProduct\Models\SpecificationValue;
 use GIS\VariationCart\Models\Cart;
 use GIS\CategoryProduct\Models\Product;
 use GIS\ProductVariation\Interfaces\ProductVariationInterface;
@@ -31,6 +32,19 @@ class ProductVariation extends Model implements ProductVariationInterface
     {
         $productModelClass = config("category-product.customProductModel") ?? Product::class;
         return $this->belongsTo($productModelClass, "product_id");
+    }
+
+    public function specificationValues(): BelongsToMany
+    {
+        $modelClass = config("category-product.customSpecificationValueModel") ?? SpecificationValue::class;
+        return $this
+            ->belongsToMany(
+                $modelClass,
+                "product_variation_specification_value",
+                "product_variation_id",
+                "specification_value_id"
+            )
+            ->withTimestamps();
     }
 
     public function unit(): BelongsTo
