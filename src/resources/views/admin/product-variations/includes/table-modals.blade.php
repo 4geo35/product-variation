@@ -3,7 +3,7 @@
     <x-slot name="text">Будет невозможно восстановить вариацию!</x-slot>
 </x-tt::modal.confirm>
 
-<x-tt::modal.aside wire:model="displayData">
+<x-tt::modal.dialog wire:model="displayData">
     <x-slot name="title">
         {{ $variationId ? "Редактировать вариацию" : "Добавить вариацию" }}
     </x-slot>
@@ -19,6 +19,18 @@
                        wire:loading.attr="disabled"
                        wire:model="title">
                 <x-tt::form.error name="title"/>
+            </div>
+
+            <div>
+                <label for="variationSku" class="inline-block mb-2">
+                    Артикул
+                </label>
+                <input type="text" id="variationSku"
+                       class="form-control {{ $errors->has("sku") ? "border-danger" : "" }}"
+                       wire:loading.attr="disabled"
+                       wire:model="sku">
+                <x-tt::form.error name="sku"/>
+                <div class="text-sm text-secondary">Если оставить пустым, сформируется автоматически</div>
             </div>
 
             <div>
@@ -76,17 +88,26 @@
                 <x-tt::form.error name="minimalOrder"/>
             </div>
 
-            <div>
-                <label for="variationSku" class="inline-block mb-2">
-                    Артикул
-                </label>
-                <input type="text" id="variationSku"
-                       class="form-control {{ $errors->has("sku") ? "border-danger" : "" }}"
-                       wire:loading.attr="disabled"
-                       wire:model="sku">
-                <x-tt::form.error name="sku"/>
-                <div class="text-sm text-secondary">Если оставить пустым, сформируется автоматически</div>
-            </div>
+            @if ($specificationList && $specificationList->count())
+                @foreach($specificationList as $specificationItem)
+                    <div>
+                        <div class="inline-block mb-2">
+                            {{ $specificationItem->title }}<span class="text-danger">*</span>
+                        </div>
+                        @isset($specificationItem->values)
+                            <select class="form-select {{ $errors->has('specifications.' . $specificationItem->id) ? 'border-danger' : '' }}"
+                                    wire:model="specifications.{{ $specificationItem->id }}">
+                                <option value="">Выберите...</option>
+                                @foreach($specificationItem->rawValues as $specificationValue)
+                                    <option
+                                        value="{{ $specificationValue->id }}">{{ $specificationValue->value }}</option>
+                                @endforeach
+                            </select>
+                            <x-tt::form.error name="specifications.{{ $specificationItem->id }}"/>
+                        @endisset
+                    </div>
+                @endforeach
+            @endif
 
             <div class="flex items-center space-x-indent-half">
                 <button type="button" class="btn btn-outline-dark" wire:click="closeData">
@@ -99,4 +120,4 @@
             </div>
         </form>
     </x-slot>
-</x-tt::modal.aside>
+</x-tt::modal.dialog>

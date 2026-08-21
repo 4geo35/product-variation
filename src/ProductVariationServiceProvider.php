@@ -7,8 +7,10 @@ use GIS\ProductVariation\Events\CreateNewOrderEvent;
 use GIS\ProductVariation\Events\VariationDeletedEvent;
 use GIS\ProductVariation\Helpers\OrderActionsManager;
 use GIS\ProductVariation\Helpers\ProductVariationActionsManager;
+use GIS\ProductVariation\Helpers\ProductVariationSpecificationActionsManager;
 use GIS\ProductVariation\Interfaces\OrderInterface;
 use GIS\ProductVariation\Interfaces\ProductVariationInterface;
+use GIS\ProductVariation\Listeners\ClearProductSpecificationRelationOnProductDeleted;
 use GIS\ProductVariation\Listeners\DeleteProductVariationsOnProductDeletedListener;
 use GIS\ProductVariation\Listeners\RemoveProductFromOrderItemOnProductDeletedListener;
 use GIS\ProductVariation\Listeners\RemoveVariationFromOrderItemListener;
@@ -72,13 +74,18 @@ class ProductVariationServiceProvider extends ServiceProvider
     protected function initFacades(): void
     {
         $this->app->singleton("order-actions", function () {
-            $orderActionsManagerClass = config("product-variation.customOrderActionsManager") ?? OrderActionsManager::class;
-            return new $orderActionsManagerClass();
+            $managerClass = config("product-variation.customOrderActionsManager") ?? OrderActionsManager::class;
+            return new $managerClass();
         });
 
         $this->app->singleton("product-variation-actions", function () {
-            $variationActionsManagerClass = config("product-variation.customProductVariationActionsManager") ?? ProductVariationActionsManager::class;
-            return new $variationActionsManagerClass();
+            $managerClass = config("product-variation.customProductVariationActionsManager") ?? ProductVariationActionsManager::class;
+            return new $managerClass();
+        });
+
+        $this->app->singleton("product-variation-specification-actions", function () {
+            $managerClass = config("product-variation.customProductVariationSpecificationActionsManager") ?? ProductVariationSpecificationActionsManager::class;
+            return new $managerClass();
         });
     }
 
@@ -103,6 +110,9 @@ class ProductVariationServiceProvider extends ServiceProvider
         Event::listen(ProductDeletedEvent::class, $listenerClass);
 
         $listenerClass = config("product-variation.customDeleteProductVariationsOnProductDeletedListener") ?? DeleteProductVariationsOnProductDeletedListener::class;
+        Event::listen(ProductDeletedEvent::class, $listenerClass);
+
+        $listenerClass = config("product.variation.customClearProductSpecificationRelationOnProductDeletedListener") ?? ClearProductSpecificationRelationOnProductDeleted::class;
         Event::listen(ProductDeletedEvent::class, $listenerClass);
     }
 

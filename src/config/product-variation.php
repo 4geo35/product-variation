@@ -64,6 +64,7 @@ return [
     // Facades
     "customProductVariationActionsManager" => null,
     "customOrderActionsManager" => null,
+    "customProductVariationSpecificationActionsManager" => null,
 
     // Components
     "customAdminVariationListComponent" => null,

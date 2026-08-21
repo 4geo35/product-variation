@@ -1,40 +1,33 @@
 <x-tt::table>
     <x-slot name="head">
         <tr>
-            <x-tt::table.heading class="text-left">
-                <span class="text-nowrap">SKU</span>
-            </x-tt::table.heading>
-            <x-tt::table.heading class="text-left">
-                <span class="text-nowrap">Заголовок</span>
-            </x-tt::table.heading>
-            <x-tt::table.heading class="text-left">
-                <span class="text-nowrap">Ед. изм.</span>
-            </x-tt::table.heading>
-            <x-tt::table.heading class="text-left">
-                <span class="text-nowrap">Цена</span>
-            </x-tt::table.heading>
-            <x-tt::table.heading class="text-left">
-                <span class="text-nowrap">Цена без скидки</span>
-            </x-tt::table.heading>
-            <x-tt::table.heading class="text-left">
-                <span class="text-nowrap">Скидка</span>
-            </x-tt::table.heading>
-            <x-tt::table.heading class="text-left">
-                <span class="text-nowrap">Мин. заказ</span>
-            </x-tt::table.heading>
+            <x-tt::table.heading class="text-left text-nowrap">Заголовок/SKU</x-tt::table.heading>
+            <x-tt::table.heading class="text-left text-nowrap">Цена</x-tt::table.heading>
+            <x-tt::table.heading class="text-left text-nowrap">Мин. заказ</x-tt::table.heading>
+            <x-tt::table.heading class="text-left text-nowrap">Характеристики</x-tt::table.heading>
             <x-tt::table.heading>Действия</x-tt::table.heading>
         </tr>
     </x-slot>
     <x-slot name="body">
         @foreach($variations as $item)
             <tr>
-                <td>{{ $item->sku }}</td>
-                <td>{{ $item->title }}</td>
-                <td>{{ $item->unit_id ? $item->unit->title : config("product-variation.defaultMeasurement") }}</td>
-                <td>{{ $item->human_price }}</td>
-                <td>{{ $item->human_old_price }}</td>
-                <td>{{ $item->sale ? "Активна" : "Неактивна" }}</td>
+                <td>
+                    <div>{{ $item->title }}</div>
+                    <div class="text-sm text-body/60">{{ $item->sku }}</div>
+                </td>
+                <td>
+                    <div class="text-nowrap font-medium">{{ $item->human_price }} р./{{ $item->unit_text }}</div>
+                    @if ($item->old_price)
+                        <div class="text-nowrap line-through text-body/60 font-medium">
+                            {{ $item->human_old_price }} р./{{ $item->unit_text }}
+                        </div>
+                    @endif
+                    @if ($item->sale)
+                        <div class="font-semibold text-sm">Скидка активна</div>
+                    @endif
+                </td>
                 <td>{{ $item->minimal_order ?? "-" }}</td>
+                <td></td>
                 <td>
                     <div class="flex justify-center">
                         <button type="button" class="btn btn-dark px-btn-x-ico rounded-e-none"

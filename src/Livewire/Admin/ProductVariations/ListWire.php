@@ -3,11 +3,13 @@
 namespace GIS\ProductVariation\Livewire\Admin\ProductVariations;
 
 use GIS\CategoryProduct\Interfaces\ProductInterface;
+use GIS\ProductVariation\Facades\ProductVariationSpecificationActions;
 use GIS\ProductVariation\Interfaces\ProductVariationInterface;
 use GIS\ProductVariation\Models\MeasurementUnit;
 use GIS\ProductVariation\Models\ProductVariation;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -15,7 +17,8 @@ class ListWire extends Component
 {
     public ProductInterface $product;
 
-    public Collection|null $units = null;
+    public EloquentCollection|null $units = null;
+    public Collection|null $specificationList = null;
 
     public bool $displayData = false;
     public bool $displayDelete = false;
@@ -27,6 +30,7 @@ class ListWire extends Component
     public string $title = "";
     public string $unit = "";
     public int|null $minimalOrder = null;
+    public array $specifications = [];
 
     public int|null $variationId = null;
 
@@ -41,6 +45,7 @@ class ListWire extends Component
             "sku" => ["nullable", "string", "max:150", $uniqueCondition],
             "unit" => ["nullable", "exists:measurement_units,id"],
             "minimalOrder" => ["nullable", "numeric", "min:2"],
+            "specifications.*" => ["required", "numeric", "exists:specification_values,id"],
         ];
     }
 
@@ -53,6 +58,7 @@ class ListWire extends Component
             "title" => "Заголовок",
             "unit" => "Единица измерения",
             "minimalOrder" => "Минимальный заказ",
+            "specifications.*" => "Характеристика",
         ];
     }
 
@@ -77,7 +83,7 @@ class ListWire extends Component
         if (! $this->checkAuth("create")) { return; }
 
         $this->displayData = true;
-        $this->setUnits();
+        $this->setVariables();
     }
 
     public function store(): void
@@ -94,6 +100,8 @@ class ListWire extends Component
             "unit_id" => empty($this->unit) ? null : $this->unit,
             "minimalOrder" => $this->minimalOrder,
         ]);
+
+        // TODO: store specifications
 
         session()->flash("variation-success", "Вариация успешно добавлена");
         $this->closeData();
@@ -114,9 +122,10 @@ class ListWire extends Component
         $this->title = $variation->title;
         $this->unit = $variation->unit_id ?? "";
         $this->minimalOrder = $variation->minimal_order;
+        // TODO: set specifications
 
         $this->displayData = true;
-        $this->setUnits();
+        $this->setVariables();
     }
 
     public function update(): void
@@ -135,6 +144,8 @@ class ListWire extends Component
             "unit_id" => empty($this->unit) ? null : $this->unit,
             "minimal_order" => $this->minimalOrder,
         ]);
+
+        // TODO: store specifications
 
         session()->flash("variation-success", "Вариация успешно обновлена");
         $this->closeData();
@@ -185,6 +196,12 @@ class ListWire extends Component
         ]);
     }
 
+    protected function setVariables(): void
+    {
+        $this->setUnits();
+        $this->setSpecifications();
+    }
+
     protected function setUnits(): void
     {
         $modelClass = config("product-variation.customUnitModel") ?? MeasurementUnit::class;
@@ -193,6 +210,15 @@ class ListWire extends Component
             ->orderBy("title")
             ->get();
         if (! $this->units->count()) { $this->units = null; }
+    }
+
+    protected function setSpecifications(): void
+    {
+        $this->specificationList = ProductVariationSpecificationActions::getAvailableSpecifications($this->product);
+        $this->specifications = [];
+        foreach ($this->specificationList as $item) {
+            $this->specifications[$item->id] = "";
+        }
     }
 
     protected function findModel(): ?ProductVariationInterface

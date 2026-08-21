@@ -6,7 +6,6 @@
             <x-tt::notifications.success prefix="variation-" />
         </div>
     </div>
-
     @include("pv::admin.product-variations.includes.table")
     @include("pv::admin.product-variations.includes.table-modals")
 </div>
