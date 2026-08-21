@@ -65,7 +65,10 @@ class ListWire extends Component
     public function render(): View
     {
         $variations = $this->product->variations()
-            ->with("unit:id,title")
+            ->with(["unit:id,title", "specificationValues" => function ($query) {
+                $query->select("id", "specification_id", "value");
+                $query->with("specification:id,title");
+            }])
             ->orderBy("sku")
             ->get();
         return view("pv::livewire.admin.product-variations.list-wire", compact("variations"));

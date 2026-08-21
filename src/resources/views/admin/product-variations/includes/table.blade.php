@@ -27,7 +27,16 @@
                     @endif
                 </td>
                 <td>{{ $item->minimal_order ?? "-" }}</td>
-                <td></td>
+                <td>
+                    <div class="space-y-indent-xs">
+                        @foreach($item->specificationValues as $specificationValue)
+                            <div class="flex items-start justify-between space-x-2">
+                                <span>{{ $specificationValue->specification->title }}:</span>
+                                <span class="font-medium">{{ $specificationValue->value }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </td>
                 <td>
                     <div class="flex justify-center">
                         <button type="button" class="btn btn-dark px-btn-x-ico rounded-e-none"
