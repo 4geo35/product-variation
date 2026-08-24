@@ -1,14 +1,14 @@
 <x-tt::modal.confirm wire:model="displayDelete">
     <x-slot name="title">Удалить характеристику</x-slot>
-    <x-slot name="text">Характеристика перестанет быть доступной для вариаций, а ее значения для вариации будут удалены!</x-slot>
+    <x-slot name="text">
+        <div>Характеристика перестанет быть доступной для вариаций, а ее значения для вариации будут удалены!</div>
+        <div class="font-semibold">Это может привести к появлению дублирующихся значений параметров у вариаций!</div>
+    </x-slot>
 </x-tt::modal.confirm>
 
 <x-tt::modal.dialog wire:model="displayData">
     <x-slot name="title">Добавить характеристику</x-slot>
     <x-slot name="content">
-        @if ($specification)
-        @else
-        @endif
         <div class="space-y-indent-half">
             @if (!$specification)
                 <div class="flex flex-col space-y-indent-half md:flex-row md:space-x-indent-half md:space-y-0">
@@ -52,7 +52,29 @@
 
             @if ($specification)
                 <div>Значения <span class="font-semibold">{{ $specification->title }}</span> для вариаций</div>
-                <div>TODO: list of variations</div>
+
+                @foreach($productVariations as $productVariationItem)
+                    <div>
+                        <div class="inline-block mb-2">
+                            <span class="font-medium">{{ $productVariationItem->title }}</span> {{ $productVariationItem->specification_value_string }}
+                        </div>
+                        @isset($availableSpecificationValues)
+                            <select class="form-select {{ $errors->has('newSpecificationValues.' . $productVariationItem->id) || $errors->has("newSpecificationValues") ? 'border-danger' : '' }}"
+                                    wire:model="newSpecificationValues.{{ $productVariationItem->id }}">
+                                <option value="">Выберите...</option>
+                                @foreach($availableSpecificationValues as $specificationValueItem)
+                                    <option
+                                        value="{{ $specificationValueItem->id }}">{{ $specificationValueItem->value }}</option>
+                                @endforeach
+                            </select>
+                            <x-tt::form.error name="newSpecificationValues.{{ $productVariationItem->id }}"/>
+                        @endisset
+                        @if ($loop->last)
+                            <x-tt::form.error name="newSpecificationValues"/>
+                        @endif
+                    </div>
+                @endforeach
+
                 <div class="flex items-center space-x-indent-half">
                     <button type="button" class="btn btn-outline-dark" wire:click="clearChoose">
                         Отмена

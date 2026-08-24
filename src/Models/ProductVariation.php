@@ -71,6 +71,15 @@ class ProductVariation extends Model implements ProductVariationInterface
         }
     }
 
+    public function getSpecificationValueStringAttribute(): string
+    {
+        $array = [];
+        foreach ($this->specificationValues as $specificationValue) {
+            $array[] = $specificationValue->value;
+        }
+        return implode(", ", $array);
+    }
+
     public function getUnitTextAttribute(): string
     {
         if (! $this->unit_id) {

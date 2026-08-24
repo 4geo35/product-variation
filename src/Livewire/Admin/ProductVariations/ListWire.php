@@ -12,6 +12,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class ListWire extends Component
@@ -61,6 +62,7 @@ class ListWire extends Component
             "unit" => "Единица измерения",
             "minimalOrder" => "Минимальный заказ",
             "specifications.*" => "Характеристика",
+            "specifications" => "Характеристики",
         ];
     }
 
@@ -202,6 +204,12 @@ class ListWire extends Component
         $variation->update([
             "published_at" => $variation->published_at ? null : now(),
         ]);
+    }
+
+    #[On("add-new-specification-to-product-specifications")]
+    public function freshList(): void
+    {
+        $this->product->fresh();
     }
 
     protected function setVariables(): void

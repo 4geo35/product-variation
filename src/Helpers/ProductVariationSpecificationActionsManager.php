@@ -28,6 +28,15 @@ class ProductVariationSpecificationActionsManager
         return collect($array);
     }
 
+    public function getAvailableSpecification(ProductInterface $product, int $specificationId): array
+    {
+        $specificationValues = ProductActions::getSpecificationFullList($product);
+        if (empty($specificationValues[$specificationId])) { return []; }
+        $object = $specificationValues[$specificationId];
+        if (empty($object->rawValues)) { return []; }
+        return $object->rawValues;
+    }
+
     public function getCurrentSpecificationValueIds(ProductInterface $product, int $exceptId = null): array
     {
         $array = [];

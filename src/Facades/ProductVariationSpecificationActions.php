@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Facade;
 
 /**
  * @method static Collection getAvailableSpecifications(ProductInterface $product)
+ * @method static array getAvailableSpecification(ProductInterface $product, int $specificationId)
  *
  * @method static array getCurrentSpecificationValueIds(ProductInterface $product)
  * @method static string makeVariationSpecificationValuesString(ProductVariationInterface $variation, array $additionalIds = [])
