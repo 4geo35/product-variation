@@ -95,7 +95,7 @@
                             {{ $specificationItem->title }}<span class="text-danger">*</span>
                         </div>
                         @isset($specificationItem->values)
-                            <select class="form-select {{ $errors->has('specifications.' . $specificationItem->id) ? 'border-danger' : '' }}"
+                            <select class="form-select {{ $errors->has('specifications.' . $specificationItem->id) || $errors->has("specifications") ? 'border-danger' : '' }}"
                                     wire:model="specifications.{{ $specificationItem->id }}">
                                 <option value="">Выберите...</option>
                                 @foreach($specificationItem->rawValues as $specificationValue)
@@ -104,6 +104,9 @@
                                 @endforeach
                             </select>
                             <x-tt::form.error name="specifications.{{ $specificationItem->id }}"/>
+                            @if ($loop->last)
+                                <x-tt::form.error name="specifications"/>
+                            @endif
                         @endisset
                     </div>
                 @endforeach

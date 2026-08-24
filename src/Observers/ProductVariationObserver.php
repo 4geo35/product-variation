@@ -12,6 +12,7 @@ use GIS\ProductVariation\Events\VariationUnpublishedEvent;
 use GIS\ProductVariation\Facades\ProductVariationActions;
 use GIS\ProductVariation\Interfaces\OrderItemInterface;
 use GIS\ProductVariation\Interfaces\ProductVariationInterface;
+use Illuminate\Support\Facades\Log;
 
 class ProductVariationObserver
 {
@@ -49,6 +50,9 @@ class ProductVariationObserver
     public function deleted(ProductVariationInterface $variation): void
     {
         $this->forgetPriceCache($variation);
+        try {
+            $variation->specificationValues()->detach();
+        } catch (\Exception $e) { Log::error($e->getMessage()); }
         VariationDeletedEvent::dispatch($variation->id);
     }
 

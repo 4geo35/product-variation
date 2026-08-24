@@ -7,6 +7,7 @@ use GIS\ProductVariation\Facades\ProductVariationSpecificationActions;
 use GIS\ProductVariation\Interfaces\ProductVariationInterface;
 use GIS\ProductVariation\Models\MeasurementUnit;
 use GIS\ProductVariation\Models\ProductVariation;
+use GIS\ProductVariation\Rules\UniqueProductVariationSpecificationSet;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -46,6 +47,7 @@ class ListWire extends Component
             "unit" => ["nullable", "exists:measurement_units,id"],
             "minimalOrder" => ["nullable", "numeric", "min:2"],
             "specifications.*" => ["required", "numeric", "exists:specification_values,id"],
+            "specifications" => ["nullable", "array", new UniqueProductVariationSpecificationSet($this->product, $this->variationId)],
         ];
     }
 
