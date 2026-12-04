@@ -29,7 +29,7 @@
                 <td>{{ $item->minimal_order ?? "-" }}</td>
                 <td>
                     <div class="space-y-indent-xs">
-                        @foreach($item->specificationValues as $specificationValue)
+                        @foreach($item->orderedSpecificationValues as $specificationValue)
                             <div class="flex items-start justify-between space-x-2">
                                 <span>{{ $specificationValue->specification->title }}:</span>
                                 <span class="font-medium">{{ $specificationValue->value }}</span>

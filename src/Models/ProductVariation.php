@@ -2,6 +2,7 @@
 
 namespace GIS\ProductVariation\Models;
 
+use GIS\CategoryProduct\Models\Specification;
 use GIS\CategoryProduct\Models\SpecificationValue;
 use GIS\VariationCart\Models\Cart;
 use GIS\CategoryProduct\Models\Product;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\JoinClause;
 
 class ProductVariation extends Model implements ProductVariationInterface
 {
@@ -34,6 +36,21 @@ class ProductVariation extends Model implements ProductVariationInterface
         return $this->belongsTo($productModelClass, "product_id");
     }
 
+    public function specifications(): BelongsToMany
+    {
+        $modelClass = config("category-product.customSpecificationModel") ?? Specification::class;
+        return $this->belongsToMany(
+                $modelClass,
+                "product_variation_specification",
+                "product_id",
+                "specification_id",
+                "product_id",
+                "id"
+            )
+            ->withPivot("priority")
+            ->orderByPivot("priority");
+    }
+
     public function specificationValues(): BelongsToMany
     {
         $modelClass = config("category-product.customSpecificationValueModel") ?? SpecificationValue::class;
@@ -45,6 +62,20 @@ class ProductVariation extends Model implements ProductVariationInterface
                 "specification_value_id"
             )
             ->withTimestamps();
+    }
+
+    public function orderedSpecificationValues(): BelongsToMany
+    {
+        return $this->specificationValues()
+            ->with("specification")
+            // подтягиваем таблицу вариаций, чтобы знать product_id
+            ->join("product_variations", 'product_variation_specification_value.product_variation_id', '=', 'product_variations.id')
+            // подтягиваем pivot товара и матчим по его product_id
+            ->join("product_variation_specification", function (JoinClause $join) {
+                $join->on('product_variation_specification.specification_id', '=', 'specification_values.specification_id')
+                    ->whereColumn('product_variation_specification.product_id', 'product_variations.product_id');
+            })
+            ->orderBy("product_variation_specification.priority");
     }
 
     public function unit(): BelongsTo
