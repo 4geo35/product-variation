@@ -20,6 +20,7 @@ use GIS\ProductVariation\Livewire\Admin\Orders\MangeItemsWire;
 use GIS\ProductVariation\Livewire\Admin\ProductSpecifications\ListWire as AdminProductSpecificationsListWire;
 use GIS\ProductVariation\Livewire\Admin\ProductSpecifications\ProductListWire as AdminProductSpecificationListInProductWire;
 use GIS\ProductVariation\Livewire\Web\Catalog\ChooseVariationWire;
+use GIS\ProductVariation\Livewire\Web\Catalog\ChosenVariationInfoWire;
 use GIS\ProductVariation\Livewire\Web\Catalog\OrderSingleVariationWire;
 use GIS\ProductVariation\Livewire\Web\Catalog\ProductTeaserChooseVariationWire;
 use GIS\ProductVariation\Livewire\Web\Catalog\ShowOrderSingleVariationButtonWire;
@@ -247,6 +248,12 @@ class ProductVariationServiceProvider extends ServiceProvider
         Livewire::component(
             "pv-show-order-single-variation-button",
             $component ?? ShowOrderSingleVariationButtonWire::class
+        );
+
+        $component = config("product-variation.customWebChosenVariationInfoComponent");
+        Livewire::component(
+            "pv-chosen-variation-info",
+            $component ?? ChosenVariationInfoWire::class
         );
     }
 }

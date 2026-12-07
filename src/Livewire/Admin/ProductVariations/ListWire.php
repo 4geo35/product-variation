@@ -134,7 +134,7 @@ class ListWire extends Component
         foreach ($variation->specificationValues as $specificationValue) {
             $this->specifications[$specificationValue->specification_id] = $specificationValue->id;
         }
-        
+
         $this->displayData = true;
         $this->setVariables();
     }

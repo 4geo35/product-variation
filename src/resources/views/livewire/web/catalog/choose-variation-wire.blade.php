@@ -1,33 +1,23 @@
-<div>
-    @if ($variation)
-        <div class="flex flex-wrap items-center space-x-indent mb-indent">
-            <div class="text-4xl sm:text-5xl font-bold text-nowrap mb-2">
-                {{ $variation->human_price }} р. <span class="text-body/60 text-xl sm:text-2xl">/ {{ $variation->unit_text }}</span>
-            </div>
-            @if ($variation->sale)
-                <div class="text-2xl sm:text-3xl font-medium text-body/60 line-through text-nowrap mb-2">{{ $variation->human_old_price }} р.</div>
-            @endif
-        </div>
-    @endif
+<div class="p-indent-half bg-white border border-stroke rounded-base space-y-indent-xs {{ $variations->count() > 1 ? '' : 'hidden' }}">
     @if ($variations->count() > 1)
-        <div class="space-y-indent-half">
-            @foreach($variations as $item)
-                <div class="form-check items-start">
-                    <input class="form-check-input mt-1" id="productVariation-{{ $item->sku }}"
-                           type="radio" name="productVariation" value="{{ $item->id }}" wire:model.live="variationId">
-                    <label class="ml-indent-half flex flex-col items-start justify-start" for="productVariation-{{ $item->sku }}">
-                        <span>{{ $item->title }}</span>
-                        <span class="flex items-center justify-start space-x-indent-half">
-                            <span class="text-lg font-medium">
-                                {{ $item->human_price }} р. <span class="text-body/60 text-sm">/ {{ $variation->unit_text }}</span>
-                            </span>
-                            @if ($item->sale)
-                                <span class="text-sm font-medium text-body/60 line-through">{{ $item->human_old_price }} р.</span>
-                            @endif
+        @foreach($variations as $item)
+            <div>
+                @php($isActive = $variation->id == $item->id)
+                <input class="hidden" id="productVariation-{{ $item->sku }}"
+                       type="radio" name="productVariation" value="{{ $item->id }}" wire:model.live="variationId">
+                <label class="flex items-start justify-between w-full space-x-indent p-indent-half border {{ $isActive ? 'border-primary bg-primary/10' : 'border-stroke hover:border-primary cursor-pointer' }} rounded-base group transition-colors"
+                       for="productVariation-{{ $item->sku }}">
+                    <span class="{{ $isActive ? 'text-primary' : 'group-hover:text-primary' }} transition-colors">{{ $item->title }}</span>
+                    <span class="flex flex-col space-y-1.25 text-right">
+                        <span class="text-lg font-semibold">
+                            {{ $item->human_price }} р. <span class="text-body/60 text-sm">/ {{ $variation->unit_text }}</span>
                         </span>
-                    </label>
-                </div>
-            @endforeach
-        </div>
+                        @if ($item->sale)
+                            <span class="text-sm text-body line-through">{{ $item->human_old_price }} р.</span>
+                        @endif
+                    </span>
+                </label>
+            </div>
+        @endforeach
     @endif
 </div>

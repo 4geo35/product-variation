@@ -81,6 +81,7 @@ return [
     "customWebOrderSingleVariationComponent" => null,
     "customWebTeaserChooseVariationComponent" => null,
     "customWebShowOrderSingleVariationButtonComponent" => null,
+    "customWebChosenVariationInfoComponent" => null,
 
     // Policy
     "variationPolicyTitle" => "Управление вариациями",
