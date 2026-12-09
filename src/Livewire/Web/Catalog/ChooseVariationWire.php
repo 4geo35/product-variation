@@ -20,66 +20,123 @@ class ChooseVariationWire extends Component
     {
         $this->checkVariationSpecifications();
         $this->setFirstVariation();
+
         $this->fillAvailableVariationSpecificationValues();
+        $this->fillChosenSpecifications();
+        $this->fillHighlightedValues();
     }
 
     public function updatedVariationId($value): void
     {
-        $this->variation = $this->variations->find($value);
-        $this->changeVariationEvent();
+        $this->changeVariationModel((int) $value);
     }
 
     public function render(): View
     {
         if ($this->availableSpecifications && count($this->availableSpecifications)) {
             return view("pv::livewire.web.catalog.choose-variation-specification-wire");
-        } else {
-            return view("pv::livewire.web.catalog.choose-variation-wire");
         }
+        return view("pv::livewire.web.catalog.choose-variation-wire");
     }
 
     public function chooseVariation(string $title, string $value): void
     {
-        debugbar()->info($title);
-        debugbar()->info($value);
-        debugbar()->info($this->availableSpecifications);
-        debugbar()->info($this->chosenSpecifications);
-        list($specificationId, $valueId) = $this->getIdByTitle($title, $value);
-        debugbar()->info([$specificationId, $valueId]);
+        [$specificationId, $valueId] = $this->getIdByTitle($title, $value);
+        if (empty($specificationId) || empty($valueId)) { return; }
+
+        if (($this->chosenSpecifications[$specificationId] ?? null) == $valueId) { return; }
+
+        $variationId = $this->findVariationId($specificationId, $valueId);
+        if (empty($variationId)) { return; }
+
+        $this->variationId = $variationId;
+        $this->changeVariationModel($variationId);
     }
 
-    public function test(): void
+    protected function changeVariationModel(int $id): void
     {
+        $this->variation = $this->variations->find($id);
+        $this->changeVariationEvent();
 
+        $this->fillChosenSpecifications();
+        $this->fillHighlightedValues();
+    }
+
+    protected function findVariationId(int $specificationId, int $valueId): ?int
+    {
+//        $fallbackId = null;
+//
+//        foreach ($this->variations as $variation) {
+//            $values = $this->variationMap[$variation->id] ?? null;
+//            if ($values === null || ($values[$specificationId] ?? null) != $valueId) {
+//                continue;
+//            }
+//
+//            $fallbackId ??= (int) $variation->id;
+//
+//            $fullMatch = true;
+//            foreach ($this->chosenSpecifications as $chosenSpecId => $chosenValueId) {
+//                if ($chosenSpecId == $specificationId) { continue; }
+//                if (($values[$chosenSpecId] ?? null) != $chosenValueId) {
+//                    $fullMatch = false;
+//                    break;
+//                }
+//            }
+//
+//            if ($fullMatch) {
+//                return (int) $variation->id;
+//            }
+//        }
+//
+//        return $fallbackId;
+
+        $candidates = $this->variations->filter(
+            fn ($variation) => ($this->variationMap[$variation->id][$specificationId] ?? null) == $valueId
+        );
+        if ($candidates->isEmpty()) { return null; }
+
+        $matched = $candidates->first(function ($variation) use ($specificationId) {
+            $values = $this->variationMap[$variation->id] ?? [];
+
+            foreach ($this->chosenSpecifications as $specId => $chosenValueId) {
+                if ($specId == $specificationId) { continue; }
+                if (($values[$specId] ?? null) != $chosenValueId) { return false; }
+            }
+
+            return true;
+        });
+
+        return (int) ($matched?->id ?? $candidates->first()->id);
     }
 
     protected function getIdByTitle(string $title, string $value): array
     {
-        $specificationId = null;
-        $valueId = null;
-        foreach ($this->availableSpecifications as $specification) {
-            if ($specification->title !== $title) { continue; }
-            $specificationId = $specification->id;
-            foreach ($specification->available as $item) {
-                if ($item->value !== $value) { continue; }
-                $valueId = $item->id;
-                break;
-            }
-            break;
-        }
-        return [$specificationId, $valueId];
+        $specification = collect($this->availableSpecifications)->firstWhere("title", $title);
+        if ($specification === null) { return [null, null]; }
+
+        $valueItem = collect($specification->available)->firstWhere("value", $value);
+
+        return [$specification->id, $valueItem->id ?? null];
     }
 
     protected function checkVariationSpecifications(): void
     {
         if (! $this->product->orderedVariationSpecifications->count()) { return; }
-        foreach ($this->product->orderedVariationSpecifications as $variationSpecification) {
-            $this->availableSpecifications[] = (object) [
+
+        $this->availableSpecifications = $this->product->orderedVariationSpecifications
+            ->map(fn ($variationSpecification) => (object) [
                 "title" => $variationSpecification->title,
                 "id" => $variationSpecification->id,
                 "available" => [],
-            ];
-        }
+            ])
+            ->all();
+//        foreach ($this->product->orderedVariationSpecifications as $variationSpecification) {
+//            $this->availableSpecifications[] = (object) [
+//                "title" => $variationSpecification->title,
+//                "id" => $variationSpecification->id,
+//                "available" => [],
+//            ];
+//        }
     }
 
     protected function fillAvailableVariationSpecificationValues(): void
@@ -87,37 +144,47 @@ class ChooseVariationWire extends Component
         if ($this->variations->count() <= 1) { return; }
         if (! $this->availableSpecifications || ! count($this->availableSpecifications)) { return; }
 
-        list($availableValues, $this->variationMap) = ProductVariationSpecificationActions::makeListOfAvailableValues($this->variations);
+        [$availableValues, $this->variationMap] = ProductVariationSpecificationActions::makeListOfAvailableValues($this->variations);
         foreach ($this->availableSpecifications as $index => $item) {
-            $id = $item->id;
-            $this->chosenSpecifications[$item->id] = null;
-            if (empty($availableValues[$id])) { continue; }
-            $this->availableSpecifications[$index]->available = $availableValues[$id];
+            if (empty($availableValues[$item->id])) { continue; }
+            $this->availableSpecifications[$index]->available = $availableValues[$item->id];
         }
+    }
 
+    protected function fillChosenSpecifications(): void
+    {
+        if (! $this->availableSpecifications || ! count($this->availableSpecifications)) { return; }
+
+        $this->chosenSpecifications = [];
         foreach ($this->variation->orderedSpecificationValues as $specificationValue) {
             $this->chosenSpecifications[$specificationValue->specification_id] = $specificationValue->id;
         }
-
-        $this->fillHighlightedValues();
     }
 
     protected function fillHighlightedValues(): void
     {
-        $highlightedValues = [];
-        array_push($highlightedValues, ...array_values($this->chosenSpecifications));
+        if (! $this->availableSpecifications || ! count($this->availableSpecifications)) { return; }
+
+        $highlightedValues = array_fill_keys(array_values($this->chosenSpecifications), true);
+
         foreach ($this->variationMap as $id => $values) {
-            if ($id === $this->variationId) { continue; }
-            $count = 0;
-            $tmp = [];
+            if ($id == $this->variationId) { continue; }
+            $diffCount = 0;
+            $candidate = [];
             foreach ($this->chosenSpecifications as $specificationId => $valueId) {
                 if (empty($values[$specificationId])) { continue; }
-                if ($values[$specificationId] !== $valueId) { $count++; }
-                $tmp[] = $values[$specificationId];
+                if ($values[$specificationId] != $valueId) {
+                    $diffCount++;
+                    if ($diffCount > 1) { break; }
+                }
+                $candidate[$values[$specificationId]] = true;
             }
-            if ($count <= 1) { array_push($highlightedValues, ...$tmp); }
+
+            if ($diffCount <= 1) {
+                $highlightedValues += $candidate;
+            }
         }
-        $this->highlightedValues = array_fill_keys($highlightedValues, true);
+        $this->highlightedValues = $highlightedValues;
     }
 
     protected function changeVariationEvent(): void
