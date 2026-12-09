@@ -15,7 +15,11 @@ trait InitFirstVariation
 
     protected function setFirstVariation(): void
     {
-        $this->variations = $this->product->orderedVariations()->with("unit:id,title")->get();
+        $withArray = ["unit:id,title"];
+        if (isset($this->availableSpecifications) && count($this->availableSpecifications)) {
+            $withArray[] = "orderedSpecificationValues";
+        }
+        $this->variations = $this->product->orderedVariations()->with($withArray)->get();
         if ($this->variations->count() > 0) {
             $this->variation = $this->variations->first();
             $this->variationId = $this->variation->id;

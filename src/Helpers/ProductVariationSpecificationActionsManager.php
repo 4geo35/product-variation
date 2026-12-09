@@ -7,6 +7,7 @@ use GIS\CategoryProduct\Interfaces\ProductInterface;
 use GIS\ProductVariation\Interfaces\ProductVariationInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 class ProductVariationSpecificationActionsManager
 {
@@ -37,7 +38,7 @@ class ProductVariationSpecificationActionsManager
         return $object->rawValues;
     }
 
-    public function getCurrentSpecificationValueIds(ProductInterface $product, int $exceptId = null): array
+    public function getCurrentSpecificationValueIds(ProductInterface $product, int|null $exceptId = null): array
     {
         $array = [];
         foreach ($product->variations as $variation) {
@@ -63,5 +64,35 @@ class ProductVariationSpecificationActionsManager
             return (int) $id;
         });
         return implode(":", Arr::sort($array));
+    }
+
+    public function makeListOfAvailableValues(EloquentCollection $variations): array
+    {
+        $specificationIds = [];
+        $existIds = [];
+        $variationMap = [];
+
+        foreach ($variations as $variation) {
+            $specificationMap = [];
+            foreach ($variation->orderedSpecificationValues as $valueItem) {
+                $specId = $valueItem->specification_id;
+                $specificationMap[$specId] = $valueItem->id;
+
+                if (isset($existIds[$valueItem->id])) { continue; }
+                if (empty($specificationIds[$specId])) { $specificationIds[$specId] = []; }
+                $specificationIds[$specId][] = (object) [
+                    "id" => $valueItem->id,
+                    "value" => $valueItem->value,
+                ];
+                $existIds[$valueItem->id] = true;
+            }
+            $variationMap[$variation->id] = $specificationMap;
+        }
+
+        foreach ($specificationIds as $id => $values) {
+            $specificationIds[$id] = array_values(Arr::sort($values, fn ($v) => $v->value));
+        }
+
+        return [$specificationIds, $variationMap];
     }
 }

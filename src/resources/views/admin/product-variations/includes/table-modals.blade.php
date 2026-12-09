@@ -62,7 +62,7 @@
                 <label for="variationOldPrice" class="inline-block mb-2">
                     Цена без скидки
                 </label>
-                <input type="text" id="variationOldPrice"
+                <input type="number" id="variationOldPrice"
                        class="form-control {{ $errors->has("oldPrice") ? "border-danger" : "" }}"
                        wire:loading.attr="disabled"
                        wire:model="oldPrice">
