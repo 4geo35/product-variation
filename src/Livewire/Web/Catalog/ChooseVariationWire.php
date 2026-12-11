@@ -64,49 +64,31 @@ class ChooseVariationWire extends Component
 
     protected function findVariationId(int $specificationId, int $valueId): ?int
     {
-//        $fallbackId = null;
-//
-//        foreach ($this->variations as $variation) {
-//            $values = $this->variationMap[$variation->id] ?? null;
-//            if ($values === null || ($values[$specificationId] ?? null) != $valueId) {
-//                continue;
-//            }
-//
-//            $fallbackId ??= (int) $variation->id;
-//
-//            $fullMatch = true;
-//            foreach ($this->chosenSpecifications as $chosenSpecId => $chosenValueId) {
-//                if ($chosenSpecId == $specificationId) { continue; }
-//                if (($values[$chosenSpecId] ?? null) != $chosenValueId) {
-//                    $fullMatch = false;
-//                    break;
-//                }
-//            }
-//
-//            if ($fullMatch) {
-//                return (int) $variation->id;
-//            }
-//        }
-//
-//        return $fallbackId;
+        $fallbackId = null;
 
-        $candidates = $this->variations->filter(
-            fn ($variation) => ($this->variationMap[$variation->id][$specificationId] ?? null) == $valueId
-        );
-        if ($candidates->isEmpty()) { return null; }
-
-        $matched = $candidates->first(function ($variation) use ($specificationId) {
-            $values = $this->variationMap[$variation->id] ?? [];
-
-            foreach ($this->chosenSpecifications as $specId => $chosenValueId) {
-                if ($specId == $specificationId) { continue; }
-                if (($values[$specId] ?? null) != $chosenValueId) { return false; }
+        foreach ($this->variations as $variation) {
+            $values = $this->variationMap[$variation->id] ?? null;
+            if ($values === null || ($values[$specificationId] ?? null) != $valueId) {
+                continue;
             }
 
-            return true;
-        });
+            $fallbackId ??= (int) $variation->id;
 
-        return (int) ($matched?->id ?? $candidates->first()->id);
+            $fullMatch = true;
+            foreach ($this->chosenSpecifications as $chosenSpecId => $chosenValueId) {
+                if ($chosenSpecId == $specificationId) { continue; }
+                if (($values[$chosenSpecId] ?? null) != $chosenValueId) {
+                    $fullMatch = false;
+                    break;
+                }
+            }
+
+            if ($fullMatch) {
+                return (int) $variation->id;
+            }
+        }
+
+        return $fallbackId;
     }
 
     protected function getIdByTitle(string $title, string $value): array
@@ -130,18 +112,10 @@ class ChooseVariationWire extends Component
                 "available" => [],
             ])
             ->all();
-//        foreach ($this->product->orderedVariationSpecifications as $variationSpecification) {
-//            $this->availableSpecifications[] = (object) [
-//                "title" => $variationSpecification->title,
-//                "id" => $variationSpecification->id,
-//                "available" => [],
-//            ];
-//        }
     }
 
     protected function fillAvailableVariationSpecificationValues(): void
     {
-        if ($this->variations->count() <= 1) { return; }
         if (! $this->availableSpecifications || ! count($this->availableSpecifications)) { return; }
 
         [$availableValues, $this->variationMap] = ProductVariationSpecificationActions::makeListOfAvailableValues($this->variations);

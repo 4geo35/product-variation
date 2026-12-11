@@ -3,9 +3,10 @@
         @foreach($variations as $item)
             <div>
                 @php($isActive = $variation->id == $item->id)
-                <input class="hidden" id="productVariation-{{ $item->sku }}"
+                <input class="hidden peer" id="productVariation-{{ $item->sku }}"
+                       wire:loading.attr="disabled"
                        type="radio" name="productVariation" value="{{ $item->id }}" wire:model.live="variationId">
-                <label class="flex items-start justify-between w-full space-x-indent p-indent-half border {{ $isActive ? 'border-primary bg-primary/10' : 'border-stroke hover:border-primary cursor-pointer' }} rounded-base group transition-colors"
+                <label class="flex items-start justify-between w-full space-x-indent p-indent-half border {{ $isActive ? 'border-primary bg-primary/10' : 'border-stroke hover:border-primary cursor-pointer' }} rounded-base group transition-colors peer-disabled:opacity-25 peer-disabled:pointer-events-none"
                        for="productVariation-{{ $item->sku }}">
                     <span class="{{ $isActive ? 'text-primary' : 'group-hover:text-primary' }} transition-colors">{{ $item->title }}</span>
                     <span class="flex flex-col space-y-1.25 text-right">

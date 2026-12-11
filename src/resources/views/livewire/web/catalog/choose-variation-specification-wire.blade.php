@@ -2,7 +2,7 @@
     @if ($variations->count() > 1)
         @foreach($availableSpecifications as $item)
             <div>
-                <div>{{ $item->title }}:</div>
+                <x-tt::h5 class="mb-indent-xs">{{ $item->title }}:</x-tt::h5>
                 <div class="flex flex-wrap">
                     @foreach($item->available as $valueItem)
                         @php
