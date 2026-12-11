@@ -40,16 +40,19 @@ class ListWire extends Component
     {
         $uniqueCondition = "unique:product_variations,sku";
         if ($this->variationId) $uniqueCondition .= ",{$this->variationId}";
-        return [
+        $rules = [
             "title" => ["required", "string", "max:150"],
             "price" => ["required", "numeric", "min:0"],
             "oldPrice" => ["nullable", "numeric", "min:0"],
             "sku" => ["nullable", "string", "max:150", $uniqueCondition],
             "unit" => ["nullable", "exists:measurement_units,id"],
             "minimalOrder" => ["nullable", "numeric", "min:2"],
-            "specifications.*" => ["required", "numeric", "exists:specification_values,id"],
-            "specifications" => ["nullable", "array", new UniqueProductVariationSpecificationSet($this->product, $this->variationId)],
         ];
+        if ($this->specificationList?->isNotEmpty()) {
+            $rules["specifications.*"] = ["required", "numeric", "exists:specification_values,id"];
+            $rules["specifications"] = ["required", "array", new UniqueProductVariationSpecificationSet($this->product, $this->variationId)];
+        }
+        return $rules;
     }
 
     public function validationAttributes(): array
@@ -209,7 +212,8 @@ class ListWire extends Component
     #[On("add-new-specification-to-product-specifications")]
     public function freshList(): void
     {
-        $this->product->fresh();
+        $this->product = $this->product->fresh();
+        $this->setSpecifications();
     }
 
     protected function setVariables(): void
@@ -234,7 +238,7 @@ class ListWire extends Component
         if (! empty($this->specifications)) { return; }
         $this->specifications = [];
         foreach ($this->specificationList as $item) {
-            $this->specifications[$item->id] = "";
+            $this->specifications[$item->id] = null;
         }
     }
 

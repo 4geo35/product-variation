@@ -2,6 +2,7 @@
 
 return [
     "defaultMeasurement" => "шт.",
+    "maxTeaserVariationCount" => 6,
 
     // Order settings
     "orderNumberHasLetter" => true,
