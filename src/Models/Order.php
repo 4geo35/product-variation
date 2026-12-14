@@ -4,6 +4,7 @@ namespace GIS\ProductVariation\Models;
 
 use App\Models\User;
 use GIS\ProductVariation\Interfaces\OrderInterface;
+use GIS\ProductVariation\Notifications\NewOrderClientNotification;
 use GIS\TraitsHelpers\Traits\ShouldHumanDate;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,7 +28,14 @@ class Order extends Model implements OrderInterface
 
     public function routeNotificationForMail(Notification $notification): array
     {
-        return explode(",", config("product-variation.clientNotifyEmails"));
+        if ($notification instanceof NewOrderClientNotification) {
+            return explode(",", config("product-variation.clientNotifyEmails"));
+        }
+
+        // Проверка адресов для покупателя
+        if (! $this->customer) { return []; }
+        if (empty($this->customer->email)) { return []; }
+        return ["{$this->customer->email}"];
     }
 
     public function state(): BelongsTo

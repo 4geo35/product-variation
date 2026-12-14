@@ -32,6 +32,7 @@ return [
     // Notifications
     "clientNotifyEmails" => env("CLIENT_ORDER_NOTIFICATION_EMAILS"),
     "enableClientNotify" => true,
+    "enableCustomerNotify" => true,
 
     // Listeners
     "customNewOrderListener" => null,

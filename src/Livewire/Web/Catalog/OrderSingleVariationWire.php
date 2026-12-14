@@ -2,6 +2,7 @@
 
 namespace GIS\ProductVariation\Livewire\Web\Catalog;
 
+use GIS\ProductVariation\Events\CreateNewOrderEvent;
 use GIS\ProductVariation\Facades\OrderActions;
 use GIS\ProductVariation\Interfaces\OrderInterface;
 use GIS\ProductVariation\Interfaces\ProductVariationInterface;
@@ -84,6 +85,7 @@ class OrderSingleVariationWire extends Component
                 "quantity" => 1,
             ]
         ]);
+        CreateNewOrderEvent::dispatch($order);
         $this->resetFields();
         session()->flash("single-order-success", "Ваш заказ № {$order->number} оформлен");
     }

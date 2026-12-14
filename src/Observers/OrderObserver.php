@@ -25,7 +25,7 @@ class OrderObserver
 
     public function created(OrderInterface $order): void
     {
-        CreateNewOrderEvent::dispatch($order);
+//        CreateNewOrderEvent::dispatch($order);
     }
 
     public function updated(OrderInterface $order): void
