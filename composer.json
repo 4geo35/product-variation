@@ -10,7 +10,7 @@
         }
     ],
     "require": {
-        "4geo35/category-product": "^2.0"
+        "4geo35/category-product": "^2.1"
     },
     "autoload": {
         "psr-4": {
