@@ -1,13 +1,25 @@
 <x-mail::message>
 # Здравствуйте!
 
-На сайте был оформлен заказ {{ $order->number }} на сумму {{ $order->total }} рублей.
+@php($total = str_replace(" ", "&nbsp;", $order->human_total) . "&nbsp;рублей.")
+На сайте был оформлен заказ {{ $order->number }} на сумму {!! $total !!}
 
 <x-mail::table>
 | Товар | Количество | Сумма |
-| :---- | ---------: | ----: |
+| :---- | :--------: | ----: |
 @foreach ($items as $item)
-| {{ $item->title }}: {{ $item->variation_title }}. | {{ $item->quantity }} | {{ $item->total }} |
+@php($total = str_replace(" ", "&nbsp;", $item->human_total) . "&nbsp;р.")
+| {{ $item->title }}: {{ $item->variation_title }}. | {{ $item->quantity }} | {!! $total !!} |
+@endforeach
+</x-mail::table>
+
+<x-mail::table>
+| Данные заказа | Значение |
+| :------------ | :------- |
+@foreach ($order->customer_data as $item)
+@if (is_array($item) && count($item) === 2)
+| {{ $item[0] }} | {{ $item[1] }} |
+@endif
 @endforeach
 </x-mail::table>
 

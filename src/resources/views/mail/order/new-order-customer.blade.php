@@ -18,6 +18,16 @@
 @endforeach
 </x-mail::table>
 
+<x-mail::table>
+| Данные заказа | Значение |
+| :------------ | :------- |
+@foreach ($order->customer_data as $item)
+@if (is_array($item) && count($item) === 2)
+| {{ $item[0] }} | {{ $item[1] }} |
+@endif
+@endforeach
+</x-mail::table>
+
 Не отвечайте на это сообщение. При возникновении вопросов по заказу позвоните по телефону, указанному на сайте [{{ $company }}]({{ config("app.url") }})
 
 С уважением, {{ $company }}

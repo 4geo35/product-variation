@@ -34,7 +34,7 @@
                 <td>
                     <ul class="space-y-indent-half">
                         @foreach($item->items as $orderItem)
-                            <li class="text-nowrap">
+                            <li class="">
                                 <span class="font-semibold">{{ $orderItem->title }}:</span>
                                 <br>
                                 {{ $orderItem->variation_title }} {{ $orderItem->human_price }} руб.
@@ -44,7 +44,7 @@
                         @endforeach
                     </ul>
                 </td>
-                <td>{{ $item->human_total }} руб.</td>
+                <td><span class="text-nowrap">{{ $item->human_total }} руб.</span></td>
                 <td>
                     @if ($displayState && $orderId === $item->id)
                         <div class="flex items-center justify-start space-x-1">

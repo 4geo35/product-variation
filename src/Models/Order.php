@@ -68,4 +68,16 @@ class Order extends Model implements OrderInterface
         else
             return number_format($this->total, 0, ",", " ");
     }
+
+    public function getCustomerDataAttribute(): array
+    {
+        if (! $this->customer) { return []; }
+        $data = [];
+        $customer = $this->customer;
+        if (! empty($customer->name)) { $data[] = ["Имя", $customer->name]; }
+        if (! empty($customer->email)) { $data[] = ["Email", $customer->email]; }
+        if (! empty($customer->phone)) { $data[] = ["Телефон", $customer->phone]; }
+        if (! empty($customer->comment)) { $data[] = ["Комментарий", $customer->comment]; }
+        return $data;
+    }
 }
