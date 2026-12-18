@@ -9,7 +9,8 @@
 | :---- | :--------: | ----: |
 @foreach ($items as $item)
 @php($total = str_replace(" ", "&nbsp;", $item->human_total) . "&nbsp;р.")
-| {{ $item->title }}: {{ $item->variation_title }}. | {{ $item->quantity }} | {!! $total !!} |
+@php($isEqual = $item->title == $item->variation_title)
+| {{ $isEqual ? $item->title : "{$item->title}: {$item->variation_title}" }} | {{ $item->quantity }} | {!! $total !!} |
 @endforeach
 </x-mail::table>
 
